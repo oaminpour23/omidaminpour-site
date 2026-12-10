@@ -9,6 +9,7 @@ import {
 
 const SECRET = 'a'.repeat(64);
 const NOW = 1_800_000_000_000;
+const WHO = { name: 'Jane Doe', company: 'Baseten' };
 
 describe('session tokens', () => {
   it('exports cookie constants', () => {
@@ -16,45 +17,54 @@ describe('session tokens', () => {
     expect(SESSION_MAX_AGE_S).toBe(2592000);
   });
 
-  it('verifies a fresh token', async () => {
-    const t = await createSessionToken(SECRET, NOW);
-    expect(t).toMatch(/^\d+\.[0-9a-f]{64}$/);
-    expect(await verifySessionToken(t, SECRET, NOW + 1000)).toBe(true);
+  it('round-trips identity and expiry', async () => {
+    const t = await createSessionToken(SECRET, WHO, NOW);
+    expect(t).toMatch(/^[A-Za-z0-9_-]+\.[0-9a-f]{64}$/);
+    expect(await verifySessionToken(t, SECRET, NOW + 1000)).toEqual({
+      exp: NOW + SESSION_MAX_AGE_S * 1000,
+      name: 'Jane Doe',
+      company: 'Baseten',
+    });
+  });
+
+  it('round-trips non-ASCII names', async () => {
+    const t = await createSessionToken(SECRET, { name: 'José Ñúñez', company: 'Société 日本' }, NOW);
+    expect((await verifySessionToken(t, SECRET, NOW))?.name).toBe('José Ñúñez');
   });
 
   it('rejects a tampered HMAC', async () => {
-    const t = await createSessionToken(SECRET, NOW);
+    const t = await createSessionToken(SECRET, WHO, NOW);
     const last = t.at(-1) === '0' ? '1' : '0';
-    expect(await verifySessionToken(t.slice(0, -1) + last, SECRET, NOW)).toBe(false);
+    expect(await verifySessionToken(t.slice(0, -1) + last, SECRET, NOW)).toBeNull();
   });
 
-  it('rejects a tampered expiry', async () => {
-    const t = await createSessionToken(SECRET, NOW);
-    const [exp, mac] = t.split('.');
-    expect(await verifySessionToken(`${Number(exp) + 1}.${mac}`, SECRET, NOW)).toBe(false);
+  it('rejects a tampered payload', async () => {
+    const t = await createSessionToken(SECRET, WHO, NOW);
+    const [, mac] = t.split('.');
+    const forged = Buffer.from(JSON.stringify({ exp: NOW + 1e9, n: 'Admin', c: 'X' })).toString('base64url');
+    expect(await verifySessionToken(`${forged}.${mac}`, SECRET, NOW)).toBeNull();
   });
 
   it('rejects a token signed with a different secret', async () => {
-    const t = await createSessionToken('b'.repeat(64), NOW);
-    expect(await verifySessionToken(t, SECRET, NOW)).toBe(false);
+    const t = await createSessionToken('b'.repeat(64), WHO, NOW);
+    expect(await verifySessionToken(t, SECRET, NOW)).toBeNull();
   });
 
   it('rejects an expired token', async () => {
-    const t = await createSessionToken(SECRET, NOW);
-    const exp = Number(t.split('.')[0]);
-    expect(exp).toBe(NOW + SESSION_MAX_AGE_S * 1000);
-    expect(await verifySessionToken(t, SECRET, exp + 1)).toBe(false);
+    const t = await createSessionToken(SECRET, WHO, NOW);
+    expect(await verifySessionToken(t, SECRET, NOW + SESSION_MAX_AGE_S * 1000 + 1)).toBeNull();
   });
 
   it('rejects missing or malformed tokens', async () => {
-    for (const bad of [undefined, '', 'garbage', '123.', '.abc', 'x.y.z']) {
-      expect(await verifySessionToken(bad, SECRET, NOW)).toBe(false);
+    const notJson = `${Buffer.from('nope').toString('base64url')}.${'0'.repeat(64)}`;
+    for (const bad of [undefined, '', 'garbage', '123.', '.abc', 'x.y.z', notJson]) {
+      expect(await verifySessionToken(bad, SECRET, NOW)).toBeNull();
     }
   });
 
   it('rejects everything when the secret is empty', async () => {
-    const t = await createSessionToken(SECRET, NOW);
-    expect(await verifySessionToken(t, '', NOW)).toBe(false);
+    const t = await createSessionToken(SECRET, WHO, NOW);
+    expect(await verifySessionToken(t, '', NOW)).toBeNull();
   });
 });
 

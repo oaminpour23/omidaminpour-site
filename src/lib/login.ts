@@ -1,10 +1,23 @@
-import { checkPassword, createSessionToken } from './session';
+import { checkPassword, createSessionToken, type Identity } from './session';
 import { buildSessionCookie } from './cookie';
 import { safeNext } from './redirect';
+import type { VisitEvent } from './visitLog';
 
 export interface AuthEnv {
   SITE_PASSWORD?: string;
   SESSION_SECRET?: string;
+}
+
+const MAX_FIELD = 80;
+
+export function parseIdentity(form: FormData): Identity | null {
+  const field = (k: string) => {
+    const v = form.get(k);
+    return typeof v === 'string' ? v.trim().slice(0, MAX_FIELD) : '';
+  };
+  const name = field('name');
+  const company = field('company');
+  return name && company ? { name, company } : null;
 }
 
 function seeOther(location: string, cookie?: string): Response {
@@ -13,20 +26,33 @@ function seeOther(location: string, cookie?: string): Response {
   return new Response(null, { status: 303, headers });
 }
 
-export async function handleLogin(request: Request, env: AuthEnv): Promise<Response> {
+export async function handleLogin(
+  request: Request,
+  env: AuthEnv,
+  log: (e: VisitEvent) => Promise<void> = async () => {},
+): Promise<Response> {
   const url = new URL(request.url);
   const next = safeNext(url.searchParams.get('next'));
-  let password = '';
+  const fail = (code: 1 | 2) => seeOther(`/login?error=${code}&next=${encodeURIComponent(next)}`);
+
+  let form: FormData;
   try {
-    const value = (await request.formData()).get('password');
-    if (typeof value === 'string') password = value;
+    form = await request.formData();
   } catch {
-    /* no/invalid body → treated as wrong password */
+    return fail(1);
   }
+  const password = form.get('password');
   const secret = env.SESSION_SECRET ?? '';
-  if (!secret || !checkPassword(password, env.SITE_PASSWORD ?? '')) {
-    return seeOther(`/login?error=1&next=${encodeURIComponent(next)}`);
+  if (!secret || typeof password !== 'string' || !checkPassword(password, env.SITE_PASSWORD ?? '')) return fail(1);
+
+  const who = parseIdentity(form);
+  if (!who) return fail(2);
+
+  try {
+    await log({ event: 'login', ...who, page: next });
+  } catch {
+    /* logging never blocks login */
   }
-  const token = await createSessionToken(secret);
+  const token = await createSessionToken(secret, who);
   return seeOther(next, buildSessionCookie(token, url.host));
 }

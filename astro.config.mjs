@@ -13,6 +13,9 @@ export default defineConfig({
     schema: {
       SITE_PASSWORD: envField.string({ context: 'server', access: 'secret', optional: true }),
       SESSION_SECRET: envField.string({ context: 'server', access: 'secret', optional: true }),
+      GOOGLE_SERVICE_ACCOUNT_EMAIL: envField.string({ context: 'server', access: 'secret', optional: true }),
+      GOOGLE_PRIVATE_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
+      VISITOR_LOG_SHEET_ID: envField.string({ context: 'server', access: 'secret', optional: true }),
     },
   },
   vite: {
