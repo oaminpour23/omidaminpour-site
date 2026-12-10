@@ -16,6 +16,7 @@ export default defineConfig({
       GOOGLE_SERVICE_ACCOUNT_EMAIL: envField.string({ context: 'server', access: 'secret', optional: true }),
       GOOGLE_PRIVATE_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
       VISITOR_LOG_SHEET_ID: envField.string({ context: 'server', access: 'secret', optional: true }),
+      RESUME_FILE_ID: envField.string({ context: 'server', access: 'secret', optional: true }),
     },
   },
   vite: {
