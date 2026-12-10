@@ -1,0 +1,28 @@
+---
+import type { CollectionEntry } from 'astro:content';
+interface Props { project: CollectionEntry<'projects'> }
+const { project } = Astro.props;
+const p = project.data;
+const href = p.dashboardUrl ? `/work/${project.id}` : p.repoUrl!;
+const external = !p.dashboardUrl;
+---
+<a class="card" href={href} {...(external ? { target: '_blank', rel: 'noopener' } : {})}>
+  <img class="thumb" src={p.thumbnail} alt="" loading="lazy" width="640" height="400" />
+  <div class="body">
+    <h3>{p.title}</h3>
+    {p.caseNote && <div class="note">{p.caseNote}</div>}
+    <p>{p.oneLiner}</p>
+    <div class="lock">{external ? 'View on GitHub →' : '🔒 Password to view →'}</div>
+  </div>
+</a>
+<style>
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden;
+    display: flex; flex-direction: column; text-decoration: none; transition: transform .2s, border-color .2s; }
+  .card:hover { transform: translateY(-3px); border-color: var(--accent); }
+  .thumb { width: 100%; height: auto; aspect-ratio: 16/10; object-fit: cover; background: var(--bg); border-bottom: 1px solid var(--line); }
+  .body { padding: 18px 18px 20px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+  h3 { font-size: 18px; font-weight: 600; }
+  .note { font: 11px var(--font-mono); color: var(--muted); }
+  p { font-size: 14px; color: var(--muted); }
+  .lock { margin-top: auto; padding-top: 10px; font: 500 12px var(--font-mono); color: var(--accent); }
+</style>

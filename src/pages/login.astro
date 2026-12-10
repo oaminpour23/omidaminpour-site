@@ -1,0 +1,47 @@
+---
+import Base from '../layouts/Base.astro';
+import { safeNext } from '../lib/redirect';
+
+export const prerender = false;
+
+const next = safeNext(Astro.url.searchParams.get('next'));
+const errorCode = Astro.url.searchParams.get('error');
+const errors: Record<string, string> = {
+  '1': "That password didn't work. Try again.",
+  '2': 'Please add your name and company.',
+};
+const error = errorCode ? errors[errorCode] : undefined;
+---
+<Base title="Log in · Omid Aminpour" noindex>
+  <section class="login">
+    <div class="label">Work login</div>
+    <h1>My project work is password protected.</h1>
+    <p class="lede">If a recruiter or hiring team sent you here, the password is in my résumé or email. If you don't have it, <a href="/#contact">ask me</a>.</p>
+    <form method="post" action={`/api/login?next=${encodeURIComponent(next)}`}>
+      <label for="name" class="label">Your name</label>
+      <input id="name" name="name" type="text" autocomplete="name" maxlength="80" required autofocus />
+      <label for="company" class="label">Company</label>
+      <input id="company" name="company" type="text" autocomplete="organization" maxlength="80" required />
+      <label for="password" class="label">Password</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required
+        aria-invalid={error ? 'true' : undefined} aria-describedby={error ? 'form-error' : undefined} />
+      {error && <p id="form-error" class="error" role="alert">{error}</p>}
+      <button class="btn primary" type="submit">Continue →</button>
+      <p class="privacy">I ask for your name and company so I know who's looking at my work. Never shared.</p>
+    </form>
+  </section>
+</Base>
+<style>
+  .login { padding: 64px 0 120px; max-width: 520px; }
+  h1 { font-size: clamp(30px, 4.4vw, 44px); font-weight: 600; letter-spacing: -.02em; line-height: 1.1; margin: 12px 0 14px; }
+  .lede { color: var(--muted); }
+  .lede a { color: var(--accent); }
+  form { margin-top: 32px; display: flex; flex-direction: column; gap: 10px; }
+  input { font: 16px var(--font-mono); padding: 12px 14px; border-radius: 10px; border: 1px solid var(--line);
+    background: var(--surface); color: var(--ink); }
+  input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .error { color: #d14343; font-size: 14px; }
+  .privacy { font-size: 13px; color: var(--muted); margin-top: 8px; }
+  label:not(:first-child) { margin-top: 8px; }
+  button { align-self: flex-start; margin-top: 6px; }
+</style>

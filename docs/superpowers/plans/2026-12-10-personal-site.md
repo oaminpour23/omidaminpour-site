@@ -110,9 +110,30 @@
   - logout → `/work/maxine` redirects to login again
 - [ ] **Step 7:** Commit, push the branch, open a PR, and link the issues.
 
+### Task 4b: Login identity + visitor log (added 2026-12-10, spec: `docs/superpowers/specs/2026-12-10-visitor-log-design.md`)
+
+**Files:**
+- Modify: `src/lib/session.ts` (token carries identity), `src/lib/login.ts`, `src/middleware.ts`, `src/pages/login.astro`, `src/pages/work/[slug].astro`, `astro.config.mjs`
+- Create: `src/lib/visitLog.ts`, `src/pages/work/[slug]/open.ts`, `src/env.d.ts`
+- Test: `tests/session.test.ts`, `tests/login.test.ts`, `tests/visitLog.test.ts`
+
+**Interfaces — Produces (replaces Task 3's):**
+- `createSessionToken(secret: string, who: { name: string; company: string }, now?: number): Promise<string>` → `"<base64url JSON {exp,n,c}>.<hex HMAC>"`
+- `verifySessionToken(token, secret, now?): Promise<Session | null>`, `Session = { exp: number; name: string; company: string }`
+- `parseIdentity(form: FormData): { name: string; company: string } | null` (trimmed, required, each ≤ 80 chars)
+- `VisitEvent = { event: 'login' | 'view' | 'open'; name: string; company: string; page: string; time?: Date }`
+- `appendVisit(e: VisitEvent, deps: { sheetId: string; getToken: () => Promise<string>; fetch: typeof fetch }): Promise<void>` → POST `values/A:E:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`, row `[iso, event, name, company, page]`
+- `logVisit(e: VisitEvent): Promise<void>`: reads env, 1500 ms timeout, never throws
+- `handleLogin(request, env, log?: (e: VisitEvent) => Promise<void>)`: error=1 wrong password, error=2 missing name/company
+- `Astro.locals.session: Session` set by middleware on `/work/*`
+- Task 6 dashboards copy the new `verifySessionToken`.
+
+Tests: identity round-trips; tampered payload rejected; login missing name → error=2, no cookie, no log; right login → one `login` event with page = next; appendVisit sends RAW + correct row; logVisit swallows fetch failure and timeout.
+
 ### Task 5: Vercel project and preview
 
 - [ ] **Step 1:** Run `npx vercel link` and create the new project `omidaminpour-site` under Omid's account. Confirm the account with Omid.
+- [ ] **Step 1b:** Also add `GOOGLE_SERVICE_ACCOUNT_EMAIL`, `GOOGLE_PRIVATE_KEY`, `VISITOR_LOG_SHEET_ID` (Task 4b).
 - [ ] **Step 2:** Generate `SESSION_SECRET` with `openssl rand -hex 32`. Omid chooses `SITE_PASSWORD` and types it in himself, so it never goes through chat. Add both to Production and Preview with `vercel env add`.
 - [ ] **Step 3:** Deploy a preview from the PR branch. Verify with the browser tools that the Task 4 Step 6 checks pass on the preview URL. Then merge the PR after Omid's OK.
 
