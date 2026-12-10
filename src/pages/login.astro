@@ -1,0 +1,35 @@
+---
+import Base from '../layouts/Base.astro';
+import { safeNext } from '../lib/redirect';
+
+export const prerender = false;
+
+const next = safeNext(Astro.url.searchParams.get('next'));
+const error = Astro.url.searchParams.get('error') === '1';
+---
+<Base title="Log in · Omid Aminpour" noindex>
+  <section class="login">
+    <div class="label">Work login</div>
+    <h1>My project work is password protected.</h1>
+    <p class="lede">If a recruiter or hiring team sent you here, the password is in my résumé or email. If you don't have it, <a href="/#contact">ask me</a>.</p>
+    <form method="post" action={`/api/login?next=${encodeURIComponent(next)}`}>
+      <label for="password" class="label">Password</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required autofocus
+        aria-invalid={error ? 'true' : undefined} aria-describedby={error ? 'pw-error' : undefined} />
+      {error && <p id="pw-error" class="error" role="alert">That password didn't work. Try again.</p>}
+      <button class="btn primary" type="submit">Continue →</button>
+    </form>
+  </section>
+</Base>
+<style>
+  .login { padding: 64px 0 120px; max-width: 520px; }
+  h1 { font-size: clamp(30px, 4.4vw, 44px); font-weight: 600; letter-spacing: -.02em; line-height: 1.1; margin: 12px 0 14px; }
+  .lede { color: var(--muted); }
+  .lede a { color: var(--accent); }
+  form { margin-top: 32px; display: flex; flex-direction: column; gap: 10px; }
+  input { font: 16px var(--font-mono); padding: 12px 14px; border-radius: 10px; border: 1px solid var(--line);
+    background: var(--surface); color: var(--ink); }
+  input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .error { color: #d14343; font-size: 14px; }
+  button { align-self: flex-start; margin-top: 6px; }
+</style>

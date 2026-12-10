@@ -19,6 +19,7 @@
     "tailwindcss": "^4.3.5"
   },
   "devDependencies": {
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "yaml": "^2.9.1"
   }
 }
