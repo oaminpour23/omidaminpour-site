@@ -1,0 +1,9 @@
+node_modules
+node_modules.nosync
+dist
+.astro
+.vercel
+.env
+.env.*
+.superpowers
+.DS_Store
