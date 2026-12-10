@@ -2,7 +2,7 @@
 // Logging must never block or break a visitor: logVisit times out and swallows errors.
 
 export interface VisitEvent {
-  event: 'login' | 'view' | 'open';
+  event: 'login' | 'view' | 'open' | 'resume';
   name: string;
   company: string;
   page: string;

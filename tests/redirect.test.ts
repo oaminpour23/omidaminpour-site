@@ -25,6 +25,6 @@ describe('safeNext', () => {
 });
 
 describe('isProtectedPath', () => {
-  it.each(['/work', '/work/', '/work/maxine'])('%s is protected', (p) => expect(isProtectedPath(p)).toBe(true));
-  it.each(['/', '/login', '/workshop', '/api/login', '/resume'])('%s is public', (p) => expect(isProtectedPath(p)).toBe(false));
+  it.each(['/work', '/work/', '/work/maxine', '/resume', '/resume/'])('%s is protected', (p) => expect(isProtectedPath(p)).toBe(true));
+  it.each(['/', '/login', '/workshop', '/api/login', '/resumes'])('%s is public', (p) => expect(isProtectedPath(p)).toBe(false));
 });

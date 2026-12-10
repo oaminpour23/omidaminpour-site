@@ -20,5 +20,5 @@ export function safeNext(next: string | null): string {
 }
 
 export function isProtectedPath(pathname: string): boolean {
-  return pathname === '/work' || pathname.startsWith('/work/');
+  return pathname === '/work' || pathname.startsWith('/work/') || pathname === '/resume' || pathname === '/resume/';
 }
