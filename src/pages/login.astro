@@ -16,7 +16,7 @@ const error = errorCode ? errors[errorCode] : undefined;
   <section class="login">
     <div class="label">Work login</div>
     <h1>My project work is password protected.</h1>
-    <p class="lede">If a recruiter or hiring team sent you here, the password is in my résumé or email. If you don't have it, <a href="/#contact">ask me</a>.</p>
+    <p class="lede">Don't have it? <a href="/#contact">Contact Omid</a> for the password.</p>
     <form method="post" action={`/api/login?next=${encodeURIComponent(next)}`}>
       <label for="name" class="label">Your name</label>
       <input id="name" name="name" type="text" autocomplete="name" maxlength="80" required autofocus />
