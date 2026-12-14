@@ -11,6 +11,15 @@
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
   color-scheme: light;
 }
+/* Dark mode: "Blue on navy" from the Dec 14 palette trial, the dark partner of résumé blue. */
+:root[data-theme="dark"] {
+  --bg: #0a1020; --bar: #0d1428; --surface: #111a30; --raised: #18233d;
+  --line: #1e2a45; --line-strong: #2b3a5c;
+  --ink: #e8edf7; --ink-2: #b6c0d6; --muted: #8e9ab5;
+  --accent: #7aa2ff; --accent-ink: #0a1020;
+  --ok: #5eead4; --ok-bg: #0d2430;
+  color-scheme: dark;
+}
 
 html { background: var(--bg); color: var(--ink); }
 body { font: 16px/1.6 var(--font-sans); min-height: 100vh; }

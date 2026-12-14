@@ -23,6 +23,10 @@ const {
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <script is:inline>
+      // Light by default; a visitor's toggle choice is remembered. Runs before paint to avoid a flash.
+      try { if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch {}
+    </script>
   </head>
   <body>
     <header class="bar">
@@ -35,9 +39,31 @@ const {
           <a href="/#work">Work samples</a>
           <a href="/#contact">Contact</a>
         </nav>
+        <button id="theme-toggle" class="theme-btn" type="button" aria-label="Switch to dark mode" aria-pressed="false">
+          <svg class="moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg>
+          <svg class="sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+        </button>
         <a class="btn primary sm" href="/resume">December 2026 Resume</a>
       </div>
     </header>
+    <script is:inline>
+      (() => {
+        const root = document.documentElement, btn = document.getElementById('theme-toggle');
+        const sync = () => {
+          const dark = root.dataset.theme === 'dark';
+          btn.setAttribute('aria-pressed', String(dark));
+          btn.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', dark ? '#0a1020' : '#ffffff');
+        };
+        btn.addEventListener('click', () => {
+          const dark = root.dataset.theme !== 'dark';
+          if (dark) root.dataset.theme = 'dark'; else delete root.dataset.theme;
+          try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch {}
+          sync();
+        });
+        sync();
+      })();
+    </script>
     <main class="wrap"><slot /></main>
     <style>
       .bar { border-bottom: 1px solid var(--line); background: var(--bar); }
@@ -47,7 +73,13 @@ const {
       nav { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 14px; flex-grow: 1; }
       nav a { color: var(--muted); }
       nav a:hover { color: var(--ink); }
-      @media (max-width: 720px) { nav { order: 3; flex-basis: 100%; } .bar-in .btn { margin-left: auto; } }
+      .theme-btn { width: 40px; height: 40px; border-radius: 8px; border: 1px solid var(--line-strong); background: transparent;
+        color: var(--ink); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+      .theme-btn:hover { border-color: var(--accent); color: var(--accent); }
+      .theme-btn .sun { display: none; }
+      :global([data-theme="dark"]) .theme-btn .sun { display: block; }
+      :global([data-theme="dark"]) .theme-btn .moon { display: none; }
+      @media (max-width: 720px) { nav { order: 3; flex-basis: 100%; } .theme-btn { margin-left: auto; } }
     </style>
   </body>
 </html>
