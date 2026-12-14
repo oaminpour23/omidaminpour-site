@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from 'yaml';
 import { projectSchema } from '../src/lib/projectSchema';
@@ -23,6 +23,12 @@ describe('project content', () => {
   it('order values are unique', () => {
     const orders = files.map((f) => frontmatter(f).order);
     expect(new Set(orders).size).toBe(orders.length);
+  });
+  it.each(files)('%s has a real screenshot in src/assets/work', (f) => {
+    expect(existsSync(join(__dirname, '../src/assets/work', f.replace(/\.md$/, '.jpg')))).toBe(true);
+  });
+  it('no project still points at a placeholder thumbnail', () => {
+    for (const f of files) expect(frontmatter(f).thumbnail).toBeUndefined();
   });
   it('interview cases carry the simulated-data caveat', () => {
     for (const f of files) {
