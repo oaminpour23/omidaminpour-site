@@ -1,5 +1,6 @@
 ---
 import { getEntry, render } from 'astro:content';
+import { Image } from 'astro:assets';
 import Base from '../../../layouts/Base.astro';
 import { logVisit } from '../../../lib/visitLogGoogle';
 
@@ -9,6 +10,9 @@ const entry = await getEntry('projects', Astro.params.slug!);
 if (!entry) return Astro.rewrite('/404');
 const { Content } = await render(entry);
 const p = entry.data;
+// Real screenshot per project: src/assets/work/<id>.jpg (hashed URL, optimized at build).
+const shots = import.meta.glob<{ default: ImageMetadata }>('../../../assets/work/*.jpg', { eager: true });
+const shot = shots[`../../../assets/work/${entry.id}.jpg`]?.default;
 const s = Astro.locals.session!;
 await logVisit({ event: 'view', name: s.name, company: s.company, page: Astro.url.pathname });
 ---
@@ -24,7 +28,7 @@ await logVisit({ event: 'view', name: s.name, company: s.company, page: Astro.ur
       <form method="post" action="/api/logout"><button class="btn" type="submit">Log out</button></form>
     </div>
     <div>{p.tags.map((t) => <span class="chip on">{t}</span>)}</div>
-    <img class="shot" src={p.thumbnail} alt={`${p.title} preview`} width="1280" height="800" />
+    {shot && <Image class="shot" src={shot} alt={`Screenshot of the ${p.title} dashboard home tab`} widths={[700, 1370]} sizes="(max-width: 1200px) 100vw, 1136px" />}
     <div class="prose"><Content /></div>
   </article>
 </Base>

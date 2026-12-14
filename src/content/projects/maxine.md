@@ -3,7 +3,6 @@ title: Project Maxine
 company: DoorDash
 caseNote: DoorDash interview case (simulated data)
 oneLiner: A program dashboard for health, roadmap and risks, taken from a spin-up doc to a live dashboard.
-thumbnail: /work/maxine.svg
 dashboardUrl: https://maxine.omidaminpour.com
 tags: [program health, roadmap, risks, live data]
 order: 1
