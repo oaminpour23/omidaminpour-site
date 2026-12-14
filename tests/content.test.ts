@@ -50,3 +50,13 @@ describe('project content', () => {
     }
   });
 });
+
+describe('home page contact', () => {
+  const home = readFileSync(join(__dirname, '../src/pages/index.astro'), 'utf8');
+  it('shows no location', () => expect(home).not.toMatch(/san diego/i));
+  it('keeps the email, LinkedIn and résumé buttons', () => {
+    expect(home).toContain('href="mailto:oaminpour@gmail.com"');
+    expect(home).toContain('href="https://www.linkedin.com/in/omidamin/"');
+    expect(home).toContain('href="/resume"');
+  });
+});
