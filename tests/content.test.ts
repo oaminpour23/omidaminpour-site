@@ -24,8 +24,15 @@ describe('project content', () => {
     const orders = files.map((f) => frontmatter(f).order);
     expect(new Set(orders).size).toBe(orders.length);
   });
-  it.each(files)('%s has a real screenshot in src/assets/work', (f) => {
+  const gated = files.filter((f) => frontmatter(f).dashboardUrl);
+  it.each(gated)('%s has a real screenshot in src/assets/work', (f) => {
     expect(existsSync(join(__dirname, '../src/assets/work', f.replace(/\.md$/, '.jpg')))).toBe(true);
+  });
+  it('GitHub-only projects have no page of their own: no body text, no screenshot', () => {
+    for (const f of files.filter((f) => !frontmatter(f).dashboardUrl)) {
+      expect(readFileSync(join(dir, f), 'utf8').replace(/^---\n[\s\S]*?\n---\n?/, '').trim()).toBe('');
+      expect(existsSync(join(__dirname, '../src/assets/work', f.replace(/\.md$/, '.jpg')))).toBe(false);
+    }
   });
   it('no project still points at a placeholder thumbnail', () => {
     for (const f of files) expect(frontmatter(f).thumbnail).toBeUndefined();
@@ -33,7 +40,7 @@ describe('project content', () => {
   it.each(files)('%s keeps interview-case company and product names out', (f) => {
     expect(readFileSync(join(dir, f), 'utf8')).not.toMatch(/doordash|dasher|intuit|turbotax|credit karma|quickbooks|protax/i);
   });
-  it.each(['maxine.md', 'datain.md'])('%s has no placeholder text left', (f) => {
+  it.each(files)('%s has no placeholder text left', (f) => {
     expect(readFileSync(join(dir, f), 'utf8')).not.toMatch(/placeholder/i);
   });
   it('interview cases carry the simulated-data caveat', () => {
