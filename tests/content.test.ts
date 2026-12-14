@@ -30,6 +30,12 @@ describe('project content', () => {
   it('no project still points at a placeholder thumbnail', () => {
     for (const f of files) expect(frontmatter(f).thumbnail).toBeUndefined();
   });
+  it.each(files)('%s keeps interview-case company and product names out', (f) => {
+    expect(readFileSync(join(dir, f), 'utf8')).not.toMatch(/doordash|dasher|intuit|turbotax|credit karma|quickbooks|protax/i);
+  });
+  it.each(['maxine.md', 'datain.md'])('%s has no placeholder text left', (f) => {
+    expect(readFileSync(join(dir, f), 'utf8')).not.toMatch(/placeholder/i);
+  });
   it('interview cases carry the simulated-data caveat', () => {
     for (const f of files) {
       const fm = frontmatter(f);
