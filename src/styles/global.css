@@ -12,6 +12,43 @@
   color-scheme: dark;
 }
 
+/* PALETTE TRIAL (preview only, remove before merge): compare palettes on the real page. */
+:root[data-palette="teal"] {
+  --bg: #0b0f17; --bar: #0e131c; --surface: #111723; --raised: #18202e;
+  --line: #1f2736; --line-strong: #2a3446;
+  --ink: #e6ebf3; --ink-2: #b3bdcc; --muted: #8f9aad;
+  --accent: #2dd4bf; --accent-ink: #04201c; --ok: #7dd3fc; --ok-bg: #0c1f2e;
+}
+:root[data-palette="navy"] {
+  --bg: #0a1020; --bar: #0d1428; --surface: #111a30; --raised: #18233d;
+  --line: #1e2a45; --line-strong: #2b3a5c;
+  --ink: #e8edf7; --ink-2: #b6c0d6; --muted: #8e9ab5;
+  --accent: #7aa2ff; --accent-ink: #0a1020; --ok: #5eead4; --ok-bg: #0d2430;
+}
+:root[data-palette="resume"] {
+  --bg: #f5f7fa; --bar: #ffffff; --surface: #ffffff; --raised: #e9eef4;
+  --line: #dfe4ea; --line-strong: #c4ccd6;
+  --ink: #1f2a37; --ink-2: #3b4552; --muted: #5f6b78;
+  --accent: #2f5d8a; --accent-ink: #ffffff; --ok: #2f6f4f; --ok-bg: #e5f2ea;
+  color-scheme: light;
+}
+:root[data-palette="stone"] {
+  --bg: #f6f5f1; --bar: #fbfaf7; --surface: #ffffff; --raised: #ecebe5;
+  --line: #e2dfd6; --line-strong: #cbc7bb;
+  --ink: #1b1a17; --ink-2: #3e3b35; --muted: #625e55;
+  --accent: #0f766e; --accent-ink: #ffffff; --ok: #9a3412; --ok-bg: #fbeee6;
+  color-scheme: light;
+}
+.palette-trial { position: fixed; right: 16px; bottom: 16px; z-index: 50; display: none; flex-direction: column; gap: 6px;
+  background: var(--surface); border: 1px solid var(--line-strong); border-radius: 12px; padding: 12px; font-size: 13px;
+  box-shadow: 0 8px 30px rgb(0 0 0 / .25); }
+.palette-trial.on { display: flex; }
+.palette-trial b { font-size: 12px; color: var(--muted); font-weight: 500; }
+.palette-trial a { display: flex; align-items: center; gap: 8px; padding: 4px 6px; border-radius: 6px; }
+.palette-trial a[aria-current="true"] { background: var(--raised); font-weight: 600; }
+.palette-trial i { width: 14px; height: 14px; border-radius: 4px; border: 1px solid rgb(127 127 127 / .4); }
+/* END PALETTE TRIAL */
+
 html { background: var(--bg); color: var(--ink); }
 body { font: 16px/1.6 var(--font-sans); min-height: 100vh; }
 a { color: inherit; text-decoration: none; }
