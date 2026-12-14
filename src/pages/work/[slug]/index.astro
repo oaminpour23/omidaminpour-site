@@ -19,7 +19,7 @@ await logVisit({ event: 'view', name: s.name, company: s.company, page: Astro.ur
     <h1>{p.title}</h1>
     <p class="lede">{p.oneLiner}</p>
     <div class="actions">
-      {p.dashboardUrl && <a class="btn primary" href={`/work/${entry.id}/open`}>Open the live dashboard →</a>}
+      {p.dashboardUrl && <a class="btn primary" href={`/work/${entry.id}/open`} target="_blank" rel="noopener">Open the live dashboard ↗</a>}
       {p.repoUrl && <a class="btn" href={p.repoUrl} rel="noopener">View the code</a>}
       <form method="post" action="/api/logout"><button class="btn" type="submit">Log out</button></form>
     </div>
