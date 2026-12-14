@@ -18,22 +18,11 @@ const {
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
-    <meta name="theme-color" content="#0b0d12" />
+    <meta name="theme-color" content="#ffffff" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-    <!-- PALETTE TRIAL (preview only, remove before merge) -->
-    <script is:inline>
-      (() => {
-        const h = location.hostname;
-        if (!(h.endsWith('.vercel.app') || h === 'localhost' || h === '127.0.0.1')) return;
-        const q = new URLSearchParams(location.search).get('palette');
-        if (q) localStorage.setItem('palette', q);
-        const p = q || localStorage.getItem('palette');
-        if (p && p !== 'amber') document.documentElement.dataset.palette = p;
-      })();
-    </script>
   </head>
   <body>
     <header class="bar">
@@ -50,25 +39,6 @@ const {
       </div>
     </header>
     <main class="wrap"><slot /></main>
-    <!-- PALETTE TRIAL (preview only, remove before merge) -->
-    <div class="palette-trial" id="palette-trial">
-      <b>Color options (preview only)</b>
-      <a href="?palette=amber" data-p="amber"><i style="background:#0b0d12;border-color:#f5a524"></i>1 · Amber on black (current)</a>
-      <a href="?palette=teal" data-p="teal"><i style="background:#0b0f17;border-color:#2dd4bf"></i>2 · Teal on graphite</a>
-      <a href="?palette=navy" data-p="navy"><i style="background:#0a1020;border-color:#7aa2ff"></i>3 · Blue on navy</a>
-      <a href="?palette=resume" data-p="resume"><i style="background:#ffffff;border-color:#2f5d8a"></i>4 · Résumé blue on white</a>
-      <a href="?palette=stone" data-p="stone"><i style="background:#f6f5f1;border-color:#0f766e"></i>5 · Teal on warm stone</a>
-    </div>
-    <script is:inline>
-      (() => {
-        const h = location.hostname;
-        if (!(h.endsWith('.vercel.app') || h === 'localhost' || h === '127.0.0.1')) return;
-        const el = document.getElementById('palette-trial');
-        const cur = document.documentElement.dataset.palette || 'amber';
-        el.querySelectorAll('a').forEach((a) => { if (a.dataset.p === cur) a.setAttribute('aria-current', 'true'); });
-        el.classList.add('on');
-      })();
-    </script>
     <style>
       .bar { border-bottom: 1px solid var(--line); background: var(--bar); }
       .bar-in { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; padding-top: 14px; padding-bottom: 14px; }
