@@ -62,7 +62,11 @@ export async function verifySessionToken(
   }
 }
 
+/** `expected` is one password or a comma-separated list (SITE_PASSWORD); any entry matches. */
 export function checkPassword(input: string, expected: string): boolean {
-  if (!expected) return false;
-  return constantTimeEqual(input.trim(), expected);
+  const given = input.trim();
+  const passwords = expected.split(',').map((p) => p.trim()).filter(Boolean);
+  let ok = false;
+  for (const p of passwords) ok = constantTimeEqual(given, p) || ok; // check every entry, no early exit
+  return ok;
 }

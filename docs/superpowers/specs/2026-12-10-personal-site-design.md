@@ -35,7 +35,7 @@ Omid is a technical program manager (engineer → TPM, ~14 yrs at Netflix). omid
 
 **Auth (shared password):**
 - Vercel Edge Middleware checks a signed, HttpOnly cookie on `/work/*`; otherwise redirect to `/login?next=…`.
-- `/login` POSTs to a server endpoint comparing against env var `SITE_PASSWORD`; on success sets cookie `Domain=.omidaminpour.com`, ~30 days, signed with `SESSION_SECRET`. Changing the password = change env var (+ rotate secret to log everyone out).
+- `/login` POSTs to a server endpoint comparing against env var `SITE_PASSWORD` (one password, or a comma-separated list where any entry works; added 2026-12-15); on success sets cookie `Domain=.omidaminpour.com`, ~30 days, signed with `SESSION_SECRET`. Changing the password = change env var (+ rotate secret to log everyone out).
 - **Dashboards gated too:** each dashboard gets a subdomain (`maxine.omidaminpour.com`, `datain.omidaminpour.com`) on its existing Vercel project, plus a tiny middleware that verifies the same cookie (shared secret) and redirects to `omidaminpour.com/login` if missing. The open `*.vercel.app` URLs are then disabled/protected. `datain-dashboard` was marked "do not touch" — change it only with Omid's explicit OK (snapshot exists at `oaminpour23-github/snapshots/datain-2026-12-08/`).
 
 **Domain:** Keep registration at Squarespace; set DNS records in Squarespace (apex A record + `www` and dashboard-subdomain CNAMEs) to Vercel. Omid does the Squarespace clicks; Claude gives exact records from Vercel.

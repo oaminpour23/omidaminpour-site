@@ -82,3 +82,15 @@ describe('handleLogin', () => {
     expect(res.headers.get('set-cookie')).toBeNull();
   });
 });
+
+describe('handleLogin with several passwords', () => {
+  it.each(['open sesame', 'dashboard2026'])('logs in with %s', async (pw) => {
+    const res = await handleLogin(post({ ...good, password: pw }), { ...env, SITE_PASSWORD: 'open sesame, dashboard2026' });
+    expect(res.status).toBe(303);
+    expect(res.headers.get('set-cookie')).toContain('oa_session=');
+  });
+  it('rejects a password not in the list', async () => {
+    const res = await handleLogin(post({ ...good, password: 'nope' }), { ...env, SITE_PASSWORD: 'open sesame, dashboard2026' });
+    expect(res.headers.get('location')).toContain('error=1');
+  });
+});
