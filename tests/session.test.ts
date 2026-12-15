@@ -82,4 +82,21 @@ describe('checkPassword', () => {
   it('rejects when no password is configured', () => {
     expect(checkPassword('', '')).toBe(false);
   });
+  it('accepts any password in a comma-separated list', () => {
+    expect(checkPassword('hunter2', 'hunter2,dashboard2026')).toBe(true);
+    expect(checkPassword('dashboard2026', 'hunter2,dashboard2026')).toBe(true);
+    expect(checkPassword('other', 'hunter2,dashboard2026')).toBe(false);
+  });
+  it('ignores spaces around the commas, keeps spaces inside a password', () => {
+    expect(checkPassword('dashboard2026', ' hunter2 , dashboard2026 ')).toBe(true);
+    expect(checkPassword('open sesame', 'hunter2, open sesame')).toBe(true);
+  });
+  it('never treats an empty entry as a password', () => {
+    expect(checkPassword('', 'hunter2,,dashboard2026,')).toBe(false);
+    expect(checkPassword(' ', ' , ')).toBe(false);
+  });
+  it('does not match part of the list', () => {
+    expect(checkPassword('hunter2,dashboard2026', 'hunter2,dashboard2026')).toBe(false);
+    expect(checkPassword('hunter', 'hunter2,dashboard2026')).toBe(false);
+  });
 });
