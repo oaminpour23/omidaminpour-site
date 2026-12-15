@@ -60,3 +60,18 @@ describe('home page contact', () => {
     expect(home).toContain('href="/resume"');
   });
 });
+
+describe('login page show-password toggle', () => {
+  const login = readFileSync(join(__dirname, '../src/pages/login.astro'), 'utf8');
+  const toggle = /<button[^>]*id="toggle-password"[^>]*>/.exec(login)?.[0] ?? '';
+  it('has a toggle beside the password field', () => expect(toggle).not.toBe(''));
+  it('never submits the form', () => expect(toggle).toContain('type="button"'));
+  it('is tied to the password field and starts hidden', () => {
+    expect(toggle).toContain('aria-controls="password"');
+    expect(toggle).toContain('aria-pressed="false"');
+    expect(login).toMatch(/id="password"[^>]*type="password"|type="password"[^>]*id="password"/);
+  });
+  it('switches the field between password and text', () => {
+    expect(login).toMatch(/\.type\s*=\s*show\s*\?\s*'text'\s*:\s*'password'/);
+  });
+});

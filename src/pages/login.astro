@@ -23,14 +23,32 @@ const error = errorCode ? errors[errorCode] : undefined;
       <label for="company" class="label">Company</label>
       <input id="company" name="company" type="text" autocomplete="organization" maxlength="80" required />
       <label for="password" class="label">Password</label>
-      <input id="password" name="password" type="password" autocomplete="current-password" required
-        aria-invalid={error ? 'true' : undefined} aria-describedby={error ? 'form-error' : undefined} />
+      <div class="pw">
+        <input id="password" name="password" type="password" autocomplete="current-password" required
+          aria-invalid={error ? 'true' : undefined} aria-describedby={error ? 'form-error' : undefined} />
+        <button id="toggle-password" class="pw-toggle" type="button" aria-controls="password" aria-pressed="false" aria-label="Show password">Show</button>
+      </div>
       {error && <p id="form-error" class="error" role="alert">{error}</p>}
-      <button class="btn primary" type="submit">Continue →</button>
+      <button class="btn primary submit" type="submit">Continue →</button>
       <p class="privacy">I ask for your name and company so I know who's looking at my work. Never shared.</p>
     </form>
   </section>
 </Base>
+<script>
+  const field = document.getElementById('password') as HTMLInputElement | null;
+  const toggle = document.getElementById('toggle-password');
+  toggle?.addEventListener('click', () => {
+    if (!field) return;
+    const show = field.type === 'password';
+    field.type = show ? 'text' : 'password';
+    toggle.textContent = show ? 'Hide' : 'Show';
+    toggle.setAttribute('aria-pressed', String(show));
+    toggle.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+    field.focus();
+  });
+  // Switch back before submitting so the browser saves it as a password, not as plain form history.
+  field?.form?.addEventListener('submit', () => { if (field) field.type = 'password'; });
+</script>
 <style>
   .login { padding: 64px 0 120px; max-width: 520px; }
   h1 { font-size: clamp(30px, 4.4vw, 44px); font-weight: 600; letter-spacing: -.02em; line-height: 1.1; margin: 12px 0 14px; }
@@ -43,5 +61,11 @@ const error = errorCode ? errors[errorCode] : undefined;
   .error { color: #d14343; font-size: 14px; }
   .privacy { font-size: 13px; color: var(--muted); margin-top: 8px; }
   label:not(:first-child) { margin-top: 8px; }
-  button { align-self: flex-start; margin-top: 6px; }
+  .submit { align-self: flex-start; margin-top: 6px; }
+  .pw { position: relative; display: flex; }
+  .pw input { flex: 1; min-width: 0; padding-right: 76px; }
+  .pw-toggle { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); padding: 6px 10px; border: 0;
+    border-radius: 8px; background: transparent; color: var(--accent); font: 600 13px var(--font-sans, inherit); cursor: pointer; }
+  .pw-toggle:hover { background: var(--raised); }
+  .pw-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 </style>
