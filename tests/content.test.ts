@@ -75,3 +75,11 @@ describe('login page show-password toggle', () => {
     expect(login).toMatch(/\.type\s*=\s*show\s*\?\s*'text'\s*:\s*'password'/);
   });
 });
+
+describe('experience titles', () => {
+  const home = readFileSync(join(__dirname, '../src/pages/index.astro'), 'utf8');
+  it('uses "Team Lead, TPMs" for the 2018 – 2020 role', () => {
+    expect(home).toContain("title: 'Team Lead, TPMs', org: 'Netflix, Creative Production', years: '2018 – 2020'");
+    expect(home).not.toMatch(/Manager, TPM Team/);
+  });
+});
